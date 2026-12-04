@@ -1,0 +1,150 @@
+newmtl Appliance
+Kd 0.75 0.76 0.78
+Ka 0 0 0
+d 1.0
+
+newmtl Benchtop
+Kd 0.3 0.3 0.3
+Ka 0 0 0
+d 1.0
+
+newmtl Bitumen
+Kd 0.25 0.25 0.26
+Ka 0 0 0
+d 1.0
+
+newmtl Brick
+Kd 0.8 0.78 0.74
+Ka 0 0 0
+d 1.0
+
+newmtl Cabinet
+Kd 0.92 0.92 0.9
+Ka 0 0 0
+d 1.0
+
+newmtl Carpet
+Kd 0.62 0.6 0.57
+Ka 0 0 0
+d 1.0
+
+newmtl Ceiling
+Kd 0.98 0.98 0.98
+Ka 0 0 0
+d 1.0
+
+newmtl Cladding
+Kd 0.9 0.9 0.88
+Ka 0 0 0
+d 1.0
+
+newmtl Concrete
+Kd 0.7 0.7 0.68
+Ka 0 0 0
+d 1.0
+
+newmtl Door
+Kd 0.93 0.93 0.92
+Ka 0 0 0
+d 1.0
+
+newmtl Fascia
+Kd 0.55 0.57 0.57
+Ka 0 0 0
+d 1.0
+
+newmtl Fence
+Kd 0.3 0.32 0.32
+Ka 0 0 0
+d 1.0
+
+newmtl Floor_Timber
+Kd 0.66 0.55 0.42
+Ka 0 0 0
+d 1.0
+
+newmtl Frame
+Kd 0.15 0.15 0.15
+Ka 0 0 0
+d 1.0
+
+newmtl Front_Door
+Kd 0.35 0.25 0.18
+Ka 0 0 0
+d 1.0
+
+newmtl Garage_Door
+Kd 0.35 0.36 0.37
+Ka 0 0 0
+d 1.0
+
+newmtl Glass
+Kd 0.6 0.75 0.85
+Ka 0 0 0
+d 0.35
+
+newmtl Grass
+Kd 0.42 0.55 0.3
+Ka 0 0 0
+d 1.0
+
+newmtl Limestone
+Kd 0.85 0.8 0.66
+Ka 0 0 0
+d 1.0
+
+newmtl Pavers
+Kd 0.72 0.68 0.62
+Ka 0 0 0
+d 1.0
+
+newmtl Plaster
+Kd 0.95 0.95 0.93
+Ka 0 0 0
+d 1.0
+
+newmtl Robe
+Kd 0.85 0.84 0.8
+Ka 0 0 0
+d 1.0
+
+newmtl Roof
+Kd 0.62 0.64 0.64
+Ka 0 0 0
+d 1.0
+
+newmtl Sanitary
+Kd 0.97 0.97 0.97
+Ka 0 0 0
+d 1.0
+
+newmtl Shelving
+Kd 0.8 0.7 0.55
+Ka 0 0 0
+d 1.0
+
+newmtl Soffit
+Kd 0.95 0.95 0.95
+Ka 0 0 0
+d 1.0
+
+newmtl Soil
+Kd 0.62 0.55 0.45
+Ka 0 0 0
+d 1.0
+
+newmtl Steel
+Kd 0.65 0.66 0.68
+Ka 0 0 0
+d 1.0
+
+newmtl Tank
+Kd 0.55 0.6 0.58
+Ka 0 0 0
+d 1.0
+
+newmtl Tile
+Kd 0.86 0.86 0.84
+Ka 0 0 0
+d 1.0
+
