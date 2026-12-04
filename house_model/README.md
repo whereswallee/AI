@@ -5,8 +5,10 @@ plan set, for a Twinmotion walkthrough.
 
 | File | What it is |
 |---|---|
-| `out/house.obj` + `out/house.mtl` | Model in **metres**, Z up, one object per group, one material per surface type. Imports straight into Twinmotion / Blender. |
-| `out/house.dae` | Same model in COLLADA (millimetres). Imports into SketchUp **Pro/Go** (not SketchUp Free, which only imports `.skp`). |
+| `out/house.glb` | **Use this in Twinmotion.** Binary glTF: metres, Y up, one node per group, one material per surface type. |
+| `out/house.obj` + `out/house.mtl` | Same model, OBJ in metres, Z up (fallback; OBJ has no unit metadata). |
+| `out/house.dae` | Same model, COLLADA in mm. Only for SketchUp Pro/Go (SketchUp Free can't import it; Twinmotion 2026.2+ dropped it). |
+| `TWINMOTION.md` | Import settings, material replacements, north/sun, walkthrough keyframes. |
 | `spec.py` | Everything transcribed by hand from the drawings: levels, ceilings, roof, joinery, site. |
 | `data/plan_extract.json` | Wall leaves, piers, opening labels and door swings extracted from the floor-plan PDF's vector data. |
 | `extract_plan.py` | Re-creates `plan_extract.json` from the floor-plan PDF (not in the repo). |
@@ -23,7 +25,7 @@ Requires `pymupdf` (extraction only) and `shapely>=2.1`.
 
 `Walls`, `Floors`, `Ceilings`, `Roof`, `Windows`, `Doors`,
 `Joinery_Kitchen`, `Joinery_Laundry`, `Joinery_Ensuite`, `Joinery_Bathroom`,
-`Joinery_Robes`, `Site`. Hide `Roof` + `Ceilings` to see the plan in 3D.
+`Joinery_Robes`, `Site`, `Walkthrough_Markers` (orange camera-keyframe arrows). Hide `Roof` + `Ceilings` to see the plan in 3D.
 
 Materials are flat placeholder colours named by surface (`Brick`, `Plaster`,
 `Roof`, `Floor_Timber`, `Carpet`, `Tile`, `Glass`, `Benchtop`, `Grass`, …) so
@@ -63,10 +65,4 @@ each can be swapped in Twinmotion with one drag-and-drop.
 
 ## Twinmotion
 
-1. Import `out/house.obj` (keep hierarchy, "collapse by material" off). The
-   house should measure 9.35 m × 28.58 m. If it comes in 100× too small,
-   rescale it on import.
-2. Replace the placeholder materials (Brick, Roof = Colorbond, Glass, …).
-3. Set the location (Perth, WA) and north so the sun is right.
-4. Suggested walkthrough path: street → driveway → porch → entry → hall →
-   steps up → living → kitchen → alfresco.
+See [TWINMOTION.md](TWINMOTION.md).

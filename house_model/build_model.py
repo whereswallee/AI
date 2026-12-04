@@ -61,6 +61,7 @@ MATERIALS = {
     "Bitumen": (0.25, 0.25, 0.26),
     "Fence": (0.30, 0.32, 0.32),
     "Limestone": (0.85, 0.80, 0.66),
+    "Marker": (1.00, 0.45, 0.05),
 }
 TRANSPARENT = {"Glass": 0.35}
 
@@ -886,11 +887,112 @@ def write_obj(groups, path):
                         vi += len(tri)
 
 
+# PBR hints for glTF: (metallic, roughness).  Twinmotion keeps the material
+# names, so these only matter until the materials are swapped.
+PBR = {"Glass": (0.0, 0.05), "Frame": (0.6, 0.4), "Steel": (0.8, 0.35), "Appliance": (0.8, 0.3),
+       "Roof": (0.5, 0.45), "Fascia": (0.4, 0.5), "Benchtop": (0.0, 0.25), "Tile": (0.0, 0.3),
+       "Sanitary": (0.0, 0.15), "Garage_Door": (0.4, 0.5), "Marker": (0.0, 0.6)}
+
+
+def write_glb(groups, path):
+    """Binary glTF 2.0: metres, Y up (model Z up -> glTF Y up)."""
+    import struct
+    used = sorted({m for g in groups.values() for m in g.faces})
+    mat_index = {m: i for i, m in enumerate(used)}
+    materials = []
+    for m in used:
+        r, g_, b = MATERIALS[m]
+        met, rough = PBR.get(m, (0.0, 0.85))
+        mat = {"name": m, "doubleSided": True,
+               "pbrMetallicRoughness": {"baseColorFactor": [r, g_, b, 1.0 - TRANSPARENT.get(m, 0) if m in TRANSPARENT else 1.0],
+                                        "metallicFactor": met, "roughnessFactor": rough}}
+        if m in TRANSPARENT:
+            mat["alphaMode"] = "BLEND"
+            mat["pbrMetallicRoughness"]["baseColorFactor"][3] = TRANSPARENT[m]
+        materials.append(mat)
+    buf = bytearray()
+    views, accessors, meshes, nodes = [], [], [], []
+
+    def add_view(data, target):
+        while len(buf) % 4:
+            buf.append(0)
+        views.append({"buffer": 0, "byteOffset": len(buf), "byteLength": len(data), "target": target})
+        buf.extend(data)
+        return len(views) - 1
+
+    for gname, mesh in groups.items():
+        if not mesh.faces:
+            continue
+        prims = []
+        for mat, faces in mesh.faces.items():
+            pos, nrm = [], []
+            for face in faces:
+                for tri in triangulate_face(face) if not is_convex(face) else \
+                        [[face[0], face[i], face[i + 1]] for i in range(1, len(face) - 1)]:
+                    P = [(x / 1000, z / 1000, -y / 1000) for x, y, z in tri]
+                    ux, uy, uz = (P[1][k] - P[0][k] for k in range(3))
+                    vx, vy, vz = (P[2][k] - P[0][k] for k in range(3))
+                    n = (uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+                    ln = math.sqrt(sum(c * c for c in n))
+                    if ln < 1e-12:
+                        continue
+                    n = tuple(c / ln for c in n)
+                    for p in P:
+                        pos.extend(p)
+                        nrm.extend(n)
+            if not pos:
+                continue
+            cnt = len(pos) // 3
+            xs, ys, zs = pos[0::3], pos[1::3], pos[2::3]
+            pv = add_view(struct.pack(f"<{len(pos)}f", *pos), 34962)
+            accessors.append({"bufferView": pv, "componentType": 5126, "count": cnt, "type": "VEC3",
+                              "min": [min(xs), min(ys), min(zs)], "max": [max(xs), max(ys), max(zs)]})
+            pa = len(accessors) - 1
+            nv = add_view(struct.pack(f"<{len(nrm)}f", *nrm), 34962)
+            accessors.append({"bufferView": nv, "componentType": 5126, "count": cnt, "type": "VEC3"})
+            prims.append({"attributes": {"POSITION": pa, "NORMAL": len(accessors) - 1}, "material": mat_index[mat]})
+        meshes.append({"name": gname, "primitives": prims})
+        nodes.append({"name": gname, "mesh": len(meshes) - 1})
+    nodes.append({"name": "House", "children": list(range(len(nodes)))})
+    gltf = {"asset": {"version": "2.0", "generator": "house_model/build_model.py"},
+            "scene": 0, "scenes": [{"name": "House", "nodes": [len(nodes) - 1]}],
+            "nodes": nodes, "meshes": meshes, "materials": materials,
+            "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(buf)}]}
+    js = json.dumps(gltf, separators=(",", ":")).encode()
+    js += b" " * ((4 - len(js) % 4) % 4)
+    while len(buf) % 4:
+        buf.append(0)
+    with open(path, "wb") as f:
+        f.write(struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(buf)))
+        f.write(struct.pack("<II", len(js), 0x4E4F534A) + js)
+        f.write(struct.pack("<II", len(buf), 0x004E4942) + bytes(buf))
+
+
+def build_markers(groups):
+    """Flat arrows on the floor marking suggested camera keyframes."""
+    m = groups["Walkthrough_Markers"]
+    for i, (x, y, tx, ty, label) in enumerate(S.WALKTHROUGH, 1):
+        name, fl, _ = zone_at(x, y)
+        if not FOOT.contains(Point(x, y)):
+            fl = ground_z(y)
+            if rect(S.PORCH["rect"]).contains(Point(x, y)):
+                fl = S.PORCH["fl"]
+            if rect(S.ALFRESCO["rect"]).contains(Point(x, y)):
+                fl = S.ALFRESCO["fl"]
+        ang = math.atan2(ty - y, tx - x)
+        ca, sa = math.cos(ang), math.sin(ang)
+        shape = [(-250, -60), (100, -60), (100, -150), (300, 0), (100, 150), (100, 60), (-250, 60)]
+        pts = [(x + px * ca - py * sa, y + px * sa + py * ca) for px, py in shape]
+        m.prism(Polygon(pts), fl + 30, fl + 50, "Marker")
+        # a pole per marker, taller = later in the sequence, so the order is readable
+        m.box(x - 25, y - 25, x + 25, y + 25, fl + 50, fl + 300 + 60 * i, "Marker")
+
+
 # ---------------------------------------------------------------------------
 def build():
     names = ["Walls", "Floors", "Ceilings", "Roof", "Windows", "Doors",
              "Joinery_Kitchen", "Joinery_Laundry", "Joinery_Ensuite", "Joinery_Bathroom",
-             "Joinery_Robes", "Site"]
+             "Joinery_Robes", "Site", "Walkthrough_Markers"]
     groups = {n: Mesh() for n in names}
     openings = classify_openings()
     headers = find_headers()
@@ -901,6 +1003,7 @@ def build():
     build_roof(groups)
     build_joinery(groups)
     build_site(groups)
+    build_markers(groups)
     return groups, openings, headers, swings
 
 
@@ -924,4 +1027,5 @@ if __name__ == "__main__":
     report(groups, openings, headers, swings)
     write_dae(groups, os.path.join(HERE, "out", "house.dae"))
     write_obj(groups, os.path.join(HERE, "out", "house.obj"))
-    print("wrote out/house.dae, out/house.obj, out/house.mtl")
+    write_glb(groups, os.path.join(HERE, "out", "house.glb"))
+    print("wrote out/house.glb, out/house.obj, out/house.mtl, out/house.dae")

@@ -93,6 +93,11 @@ Kd 0.85 0.8 0.66
 Ka 0 0 0
 d 1.0
 
+newmtl Marker
+Kd 1.0 0.45 0.05
+Ka 0 0 0
+d 1.0
+
 newmtl Pavers
 Kd 0.72 0.68 0.62
 Ka 0 0 0

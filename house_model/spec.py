@@ -226,3 +226,22 @@ SITE_OBJECTS = [  # (name, material, x0, y0, x1, y1, height above ground)
     ("AC unit", "Steel", 1060, 11450, 1450, 12460, 900),
     ("Letterbox", "Brick", 6200, -5900, 6600, -5500, 1200),
 ]
+
+# ---------------------------------------------------------------------------
+# Suggested walkthrough: camera keyframes (x, y, look-at x, look-at y, label).
+# Shown in the model as orange floor arrows (group Walkthrough_Markers) whose
+# poles get taller along the sequence.  Eye height ~1.6 m above the floor.
+WALKTHROUGH = [
+    (3000, -12000, 4600, 3000, "Street, facing the house"),
+    (4200, -3800, 8800, 2500, "Driveway, turning towards the porch path"),
+    (9900, 2200, 9900, 6500, "Side path to the porch"),
+    (8600, 6400, 7700, 7400, "Porch, facing the front door"),
+    (7100, 7500, 5300, 7600, "Entry, turning into the hall"),
+    (5300, 8800, 5300, 16000, "Hall, looking down its length"),
+    (5300, 16900, 5300, 19600, "Foot of the steps"),
+    (5300, 19400, 7600, 23500, "Top of the steps, living opens up"),
+    (7600, 20300, 2800, 23600, "Living, looking to the kitchen"),
+    (5300, 23200, 2200, 23700, "Kitchen island"),
+    (5200, 24600, 4300, 27500, "Dining, out through the sliding doors"),
+    (4300, 27700, 4300, 33000, "Alfresco, looking over the back garden"),
+]
